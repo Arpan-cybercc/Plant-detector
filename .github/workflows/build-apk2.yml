@@ -5,17 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: 24
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - name: Setup React & Capacitor
         run: |
-          yes | npm create vite@latest app -- --template react-ts
+          npx --yes create-vite@6.5.0 app --template react-ts
           cp plant_disease_detector.tsx app/src/App.tsx
           cd app
           npm install --yes lucide-react @capacitor/core @capacitor/cli @capacitor/android
@@ -27,7 +27,7 @@ jobs:
           import tailwindcss from '@tailwindcss/vite'
           export default defineConfig({ plugins: [react(), tailwindcss()] })
           EOF
-          npm run build
+          npx vite build
           npx --yes cap init "Plant Detector" "com.plant.detector" --web-dir=dist
           npx --yes cap add android
           npx --yes cap sync
@@ -35,8 +35,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PlantDiseaseDetector-APK
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
-          
