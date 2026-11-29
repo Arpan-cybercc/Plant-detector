@@ -1,0 +1,41 @@
+name: Build Android APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup React & Capacitor
+        run: |
+          npm create vite@latest app -- --template react-ts
+          cp plant_disease_detector.tsx app/src/App.tsx
+          cd app
+          npm install lucide-react @capacitor/core @capacitor/cli @capacitor/android
+          npm install -D tailwindcss @tailwindcss/vite
+          echo '@import "tailwindcss";' > src/index.css
+          cat << 'EOF' > vite.config.ts
+          import { defineConfig } from 'vite'
+          import react from '@vitejs/plugin-react'
+          import tailwindcss from '@tailwindcss/vite'
+          export default defineConfig({ plugins: [react(), tailwindcss()] })
+          EOF
+          npm run build
+          npx cap init "Plant Detector" "com.plant.detector" --web-dir=dist
+          npx cap add android
+          npx cap sync
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlantDiseaseDetector-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          
